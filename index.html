@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tatens Unblocked Games</title>
+    <meta name="description" content="A fast HTML, CSS, and JavaScript browser games portal loading each playable game as an iframe from a JSON catalog." />
+    <meta property="og:title" content="Tatens Unblocked Games" />
+    <meta property="og:description" content="A fast HTML, CSS, and JavaScript browser games portal loading each playable game as an iframe from a JSON catalog." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#all" class="brand" id="brandLink">Tatens Unblocked Games</a>
+
+        <nav class="main-nav" aria-label="Primary Navigation">
+          <button type="button" class="nav-link is-active" data-view="all">All Games</button>
+          <button type="button" class="nav-link" data-view="favorites">Favorites</button>
+          <button type="button" class="nav-link" data-view="recent">Recent</button>
+          <button type="button" class="nav-link" id="openAddModalBtn">Add Game</button>
+        </nav>
+
+        <div class="header-action">
+          <button type="button" class="btn btn-primary" id="randomGameBtn">Random Game</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main">
+      <!-- Active Game Player View -->
+      <section id="playerView" class="player-section is-hidden" aria-label="Game Player">
+        <div class="player-topbar">
+          <div class="player-left">
+            <button type="button" class="btn btn-secondary" id="backToLibraryBtn">Back to Games</button>
+            <div class="player-meta">
+              <h1 class="player-title" id="playerTitle">Game Title</h1>
+              <p class="player-subtitle" id="playerSubtitle">Category · Controls</p>
+            </div>
+          </div>
+
+          <div class="player-controls">
+            <button type="button" class="btn btn-ghost" id="playerFavBtn">Save Favorite</button>
+            <button type="button" class="btn btn-ghost" id="toggleJsonBtn">Inspect JSON</button>
+            <button type="button" class="btn btn-secondary" id="reloadFrameBtn">Reload</button>
+            <button type="button" class="btn btn-primary" id="fullscreenBtn">Fullscreen</button>
+          </div>
+        </div>
+
+        <div class="player-frame-wrap" id="playerFrameWrap">
+          <div id="iframeMount" class="iframe-mount"></div>
+        </div>
+
+        <div id="jsonInspector" class="json-inspector is-hidden">
+          <div class="json-inspector-head">
+            <span>Stored JSON Entry</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="copyJsonBtn">Copy Entry</button>
+          </div>
+          <pre class="json-code" id="jsonCode"></pre>
+        </div>
+      </section>
+
+      <!-- Catalog View -->
+      <section id="catalogView" class="catalog-section">
+        <div class="hero-block">
+          <div class="hero-copy">
+            <h1 class="hero-title">Instant browser games loaded from JSON</h1>
+            <p class="hero-desc">
+              Play classic arcade, puzzle, and action games inside clean embedded frames with zero downloads or external tracking.
+            </p>
+          </div>
+          <div class="hero-stats" id="catalogStats">
+            <div class="stat-item">
+              <span class="stat-value" id="totalGamesCount">0</span>
+              <span class="stat-label">Loaded Games</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" id="favoritesCount">0</span>
+              <span class="stat-label">Saved Favorites</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="workspace-toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Game Categories">
+            <button type="button" class="filter-tab is-active" data-category="All" role="tab" aria-selected="true">All</button>
+            <button type="button" class="filter-tab" data-category="Arcade" role="tab" aria-selected="false">Arcade</button>
+            <button type="button" class="filter-tab" data-category="Puzzle" role="tab" aria-selected="false">Puzzle</button>
+            <button type="button" class="filter-tab" data-category="Action" role="tab" aria-selected="false">Action</button>
+            <button type="button" class="filter-tab" data-category="Classic" role="tab" aria-selected="false">Classic</button>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="search-wrap">
+              <label for="searchInput" class="sr-only">Search games</label>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search games or controls..."
+                autocomplete="off"
+              />
+            </div>
+            <button type="button" class="btn btn-secondary" id="cloakBtn" title="Switch tab title to Study Notes">Tab Cloak</button>
+            <button type="button" class="btn btn-secondary" id="exportJsonBtn">Export JSON</button>
+          </div>
+        </div>
+
+        <div id="gamesGrid" class="games-grid" aria-live="polite"></div>
+
+        <div id="emptyState" class="empty-state is-hidden">
+          <h2 id="emptyTitle">No matching games</h2>
+          <p id="emptyDesc">Try clearing your search or switching back to all categories.</p>
+          <button type="button" class="btn btn-secondary" id="resetFiltersBtn">Reset Filters</button>
+        </div>
+
+        <div id="errorState" class="empty-state is-hidden">
+          <h2>Could not load games.json</h2>
+          <p id="errorDesc">Check that public/games.json exists and contains valid JSON.</p>
+          <button type="button" class="btn btn-primary" id="retryLoadBtn">Retry</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Tatens Unblocked Games · Stored via games.json</span>
+        <div class="footer-links">
+          <button type="button" class="footer-btn" id="viewCatalogJsonBtn">View games.json</button>
+          <button type="button" class="footer-btn" id="clearLocalDataBtn">Reset Saved Data</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Add Custom Game Modal -->
+    <div id="addGameModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="addModalTitle">Add Iframe Game</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="closeAddModalBtn" aria-label="Close modal">Close</button>
+        </div>
+        <form id="addGameForm" class="modal-form">
+          <div class="form-field">
+            <label for="gameTitleInput">Game Title</label>
+            <input type="text" id="gameTitleInput" required maxlength="48" placeholder="e.g. Retro Racer" />
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="gameCategoryInput">Category</label>
+              <select id="gameCategoryInput">
+                <option value="Arcade">Arcade</option>
+                <option value="Puzzle">Puzzle</option>
+                <option value="Action">Action</option>
+                <option value="Classic">Classic</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="gameControlsInput">Controls</label>
+              <input type="text" id="gameControlsInput" maxlength="40" placeholder="e.g. Arrow Keys" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="gameIframeInput">Iframe Tag or Game URL</label>
+            <textarea
+              id="gameIframeInput"
+              rows="3"
+              required
+              placeholder='<iframe src="/games/brick-breaker.html" allowfullscreen></iframe> or https://...'
+            ></textarea>
+          </div>
+          <div class="form-field">
+            <label for="gameDescInput">Short Description</label>
+            <input type="text" id="gameDescInput" maxlength="120" placeholder="One-sentence summary of the game." />
+          </div>
+          <p id="formError" class="form-error is-hidden"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="cancelAddModalBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add to Catalog</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Raw games.json Preview Modal -->
+    <div id="jsonModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
+      <div class="modal-card modal-card-wide">
+        <div class="modal-head">
+          <h2 id="jsonModalTitle">games.json Catalog</h2>
+          <button type="button" class="btn btn-ghost btn-sm" id="closeJsonModalBtn">Close</button>
+        </div>
+        <pre class="json-code json-code-tall" id="fullJsonCode"></pre>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="downloadJsonModalBtn">Download games.json</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>

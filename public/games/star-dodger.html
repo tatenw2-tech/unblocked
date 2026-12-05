@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Star Dodger</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      user-select: none;
+    }
+    .hud {
+      width: min(680px, 94vw);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-group { display: flex; gap: 20px; }
+    .label { color: #94a3b8; font-size: 12px; margin-right: 6px; }
+    .val { font-weight: 700; }
+    .stage {
+      position: relative;
+      width: min(680px, 94vw);
+      aspect-ratio: 4 / 3;
+      background: #090d1a;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      padding: 24px;
+    }
+    .overlay.hidden { display: none; }
+    h1 { font-size: 28px; font-weight: 800; }
+    p { color: #94a3b8; font-size: 14px; max-width: 340px; line-height: 1.5; }
+    .btn {
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #fbbf24; }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div class="hud-group">
+      <div><span class="label">Score</span><span class="val" id="score">0</span></div>
+      <div><span class="label">Shield</span><span class="val" id="shield">3</span></div>
+    </div>
+    <div style="color:#94a3b8;font-size:12px;">WASD / Mouse · Space to Fire</div>
+  </div>
+  <div class="stage">
+    <canvas id="canvas" width="680" height="510"></canvas>
+    <div class="overlay" id="overlay">
+      <h1 id="overTitle">Star Dodger</h1>
+      <p id="overDesc">Steer your delta fighter through asteroid fields and fire twin lasers to survive.</p>
+      <button class="btn" id="startBtn" type="button">Start Game</button>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const shieldEl = document.getElementById('shield');
+    const overlay = document.getElementById('overlay');
+    const overTitle = document.getElementById('overTitle');
+    const overDesc = document.getElementById('overDesc');
+    const startBtn = document.getElementById('startBtn');
+
+    const W = 680, H = 510;
+    const stars = Array.from({ length: 65 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.6 + 0.4,
+      s: Math.random() * 1.4 + 0.5
+    }));
+
+    let ship, lasers, rocks, score, shield, playing = false, tick = 0, cooldown = 0;
+    const keys = {};
+
+    function startGame() {
+      ship = { x: W / 2, y: H - 64, r: 16 };
+      lasers = [];
+      rocks = [];
+      score = 0;
+      shield = 3;
+      tick = 0;
+      cooldown = 0;
+      scoreEl.textContent = '0';
+      shieldEl.textContent = '3';
+      playing = true;
+      overlay.classList.add('hidden');
+    }
+
+    function shoot() {
+      if (cooldown > 0) return;
+      lasers.push({ x: ship.x - 10, y: ship.y - 16, vy: -9 });
+      lasers.push({ x: ship.x + 10, y: ship.y - 16, vy: -9 });
+      cooldown = 11;
+    }
+
+    function spawnRock() {
+      const r = 14 + Math.random() * 18;
+      rocks.push({
+        x: r + Math.random() * (W - r * 2),
+        y: -r,
+        r,
+        vy: 2.2 + Math.min(score / 400, 3.5) + Math.random() * 1.5,
+        vx: (Math.random() - 0.5) * 1.2,
+        hp: r > 24 ? 2 : 1
+      });
+    }
+
+    function update() {
+      stars.forEach((st) => {
+        st.y += st.s;
+        if (st.y > H) { st.y = 0; st.x = Math.random() * W; }
+      });
+      if (!playing) return;
+      tick++;
+      if (cooldown > 0) cooldown--;
+
+      const spd = 5.4;
+      if (keys.ArrowLeft || keys.a || keys.A) ship.x -= spd;
+      if (keys.ArrowRight || keys.d || keys.D) ship.x += spd;
+      if (keys.ArrowUp || keys.w || keys.W) ship.y -= spd;
+      if (keys.ArrowDown || keys.s || keys.S) ship.y += spd;
+      if (keys[' ']) shoot();
+
+      ship.x = Math.max(22, Math.min(W - 22, ship.x));
+      ship.y = Math.max(40, Math.min(H - 24, ship.y));
+
+      if (tick % Math.max(16, 34 - Math.floor(score / 150)) === 0) spawnRock();
+
+      lasers.forEach((l) => { l.y += l.vy; });
+      lasers = lasers.filter((l) => l.y > -20);
+
+      for (let i = rocks.length - 1; i >= 0; i--) {
+        const rk = rocks[i];
+        rk.x += rk.vx;
+        rk.y += rk.vy;
+
+        for (let j = lasers.length - 1; j >= 0; j--) {
+          const l = lasers[j];
+          if (Math.hypot(rk.x - l.x, rk.y - l.y) < rk.r + 4) {
+            lasers.splice(j, 1);
+            rk.hp--;
+            if (rk.hp <= 0) {
+              score += 20;
+              scoreEl.textContent = score;
+              rocks.splice(i, 1);
+            }
+            break;
+          }
+        }
+        if (!rocks[i]) continue;
+
+        if (Math.hypot(rk.x - ship.x, rk.y - ship.y) < rk.r + ship.r - 4) {
+          rocks.splice(i, 1);
+          shield--;
+          shieldEl.textContent = shield;
+          if (shield <= 0) {
+            playing = false;
+            overTitle.textContent = 'Hull Breached';
+            overDesc.textContent = `Final Score: ${score}`;
+            startBtn.textContent = 'Play Again';
+            overlay.classList.remove('hidden');
+            return;
+          }
+          continue;
+        }
+
+        if (rk.y - rk.r > H) rocks.splice(i, 1);
+      }
+
+      if (tick % 12 === 0) {
+        score += 2;
+        scoreEl.textContent = score;
+      }
+    }
+
+    function draw() {
+      ctx.fillStyle = '#090d1a';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.55)';
+      stars.forEach((st) => {
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (!ship) return;
+
+      ctx.fillStyle = '#38bdf8';
+      lasers.forEach((l) => {
+        ctx.fillRect(l.x - 2, l.y - 8, 4, 14);
+      });
+
+      rocks.forEach((rk) => {
+        ctx.fillStyle = rk.hp > 1 ? '#64748b' : '#475569';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(rk.x, rk.y, rk.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      ctx.save();
+      ctx.translate(ship.x, ship.y);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.lineTo(15, 14);
+      ctx.lineTo(0, 8);
+      ctx.lineTo(-15, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(6, 10);
+      ctx.lineTo(-6, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === ' ') e.preventDefault();
+      keys[e.key] = true;
+    });
+    document.addEventListener('keyup', (e) => { keys[e.key] = false; });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!playing) return;
+      const rect = canvas.getBoundingClientRect();
+      ship.x = ((e.clientX - rect.left) / rect.width) * W;
+      ship.y = ((e.clientY - rect.top) / rect.height) * H;
+    });
+    canvas.addEventListener('mousedown', () => { if (playing) shoot(); });
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+    startBtn.addEventListener('click', startGame);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+{
+  "games": [
+    {
+      "id": "brick-breaker",
+      "title": "Brick Breaker",
+      "category": "Arcade",
+      "controls": "Mouse or Arrow Keys",
+      "description": "Bounce the energy orb off your paddle to shatter all layered bricks across progressive stages.",
+      "thumbnail": "/src/assets/images/cover_brick_breaker_1796435953747.jpg",
+      "iframe": "<iframe src=\"/games/brick-breaker.html\" title=\"Brick Breaker\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "snake-classic",
+      "title": "Snake Classic",
+      "category": "Arcade",
+      "controls": "WASD or Arrow Keys",
+      "description": "Guide the growing serpent across the grid to collect apples without hitting walls or your own tail.",
+      "thumbnail": "/src/assets/images/cover_snake_classic_1796435953850.jpg",
+      "iframe": "<iframe src=\"/games/snake-classic.html\" title=\"Snake Classic\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "2048-merge",
+      "title": "2048 Merge",
+      "category": "Puzzle",
+      "controls": "Arrow Keys or Swipe",
+      "description": "Slide matching numbered tiles together on a 4x4 board to combine powers and reach 2048.",
+      "thumbnail": "/src/assets/images/cover_2048_puzzle_1796435953866.jpg",
+      "iframe": "<iframe src=\"/games/2048-merge.html\" title=\"2048 Merge\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "block-stack",
+      "title": "Block Stack",
+      "category": "Puzzle",
+      "controls": "Arrows + Space Drop",
+      "description": "Rotate and place falling geometric blocks to complete horizontal lines before the stack tops out.",
+      "thumbnail": "/src/assets/images/cover_block_stack_1796435954449.jpg",
+      "iframe": "<iframe src=\"/games/block-stack.html\" title=\"Block Stack\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "star-dodger",
+      "title": "Star Dodger",
+      "category": "Action",
+      "controls": "WASD / Mouse + Space",
+      "description": "Pilot your delta starfighter through dense asteroid fields and fire twin lasers to clear your path.",
+      "thumbnail": "/src/assets/images/cover_star_dodger_1796435955006.jpg",
+      "iframe": "<iframe src=\"/games/star-dodger.html\" title=\"Star Dodger\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "neon-pong",
+      "title": "Neon Pong",
+      "category": "Classic",
+      "controls": "W/S or Mouse",
+      "description": "Face off against an adaptive bot or a local friend in fast-paced table rallies to seven points.",
+      "thumbnail": "/src/assets/images/cover_neon_pong_1796435955243.jpg",
+      "iframe": "<iframe src=\"/games/neon-pong.html\" title=\"Neon Pong\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "minesweeper",
+      "title": "Minesweeper",
+      "category": "Puzzle",
+      "controls": "Left Reveal / Right Flag",
+      "description": "Use logic and numeric adjacency clues to clear every safe tile without triggering hidden mines.",
+      "thumbnail": null,
+      "artType": "minesweeper",
+      "iframe": "<iframe src=\"/games/minesweeper.html\" title=\"Minesweeper\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "flappy-glide",
+      "title": "Flappy Glide",
+      "category": "Action",
+      "controls": "Space or Click",
+      "description": "Time every upward boost to thread through narrow sky gates and set a new distance record.",
+      "thumbnail": null,
+      "artType": "flappy",
+      "iframe": "<iframe src=\"/games/flappy-glide.html\" title=\"Flappy Glide\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    }
+  ]
+}

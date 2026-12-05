@@ -1,0 +1,6 @@
+{
+  "name": "PlayVault — Unblocked Browser Games",
+  "description": "A fast HTML, CSS, and JavaScript browser games portal loading each playable game as an iframe from a JSON catalog.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
